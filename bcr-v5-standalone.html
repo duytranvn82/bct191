@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>BCR Vision v5</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{background:#0a0a0f;color:#e5e7eb;font-family:system-ui,-apple-system,sans-serif;max-width:480px;margin:0 auto;padding-bottom:100px;min-height:100vh}
+button{cursor:pointer;border:none;font-family:inherit}
+input,textarea{font-family:inherit}
+::-webkit-scrollbar{display:none}
+
+/* HEADER */
+.hdr{background:#0d1117;padding:12px 14px 8px;border-bottom:1px solid #1f2937;position:sticky;top:0;z-index:100}
+.hdr-top{display:flex;align-items:center;gap:10}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#db2777);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.hdr-info{flex:1}
+.hdr-title{font-size:15px;font-weight:900}
+.hdr-title span.v{color:#7c3aed}
+.hdr-title span.v2{color:#db2777}
+.api-badge{margin-left:6px;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700}
+.api-ok{background:#14532d;color:#4ade80}
+.api-err{background:#450a0a;color:#f87171}
+.api-chk{background:#1f2937;color:#6b7280}
+.hdr-sub{font-size:9px;color:#374151;margin-top:2px}
+.hdr-acc{font-size:22px;font-weight:900;flex-shrink:0}
+.table-bar{display:flex;gap:4px;margin-top:8px;overflow-x:auto;padding-bottom:2px}
+.table-bar::-webkit-scrollbar{display:none}
+.tbtn{padding:3px 12px;border-radius:8px;font-size:10px;font-weight:600;white-space:nowrap;flex-shrink:0;border:none;cursor:pointer;transition:all .2s}
+.tbtn.active{background:#7c3aed;color:#fff}
+.tbtn.inactive{background:#1f2937;color:#6b7280}
+
+/* TABS */
+.tabs{display:flex;background:#111827;border-bottom:1px solid #1f2937;position:sticky;top:70px;z-index:99}
+.tab{flex:1;padding:9px 2px;font-size:9px;font-weight:700;background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:#374151;transition:all .2s}
+.tab.active{color:#7c3aed;border-bottom-color:#7c3aed}
+.tab-ic{font-size:16px}
+
+/* CARDS */
+.card{background:#111827;border-radius:14px;padding:14px;margin-bottom:12px}
+.card-title{font-size:9px;color:#7c3aed;letter-spacing:1.5px;font-weight:800;margin-bottom:10px}
+
+/* INPUT SECTION */
+.big-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.big-btn{padding:20px 0;border-radius:14px;font-size:26px;font-weight:900;color:#fff;border:none;cursor:pointer;transition:transform .1s,opacity .1s;-webkit-user-select:none;user-select:none}
+.big-btn:active{transform:scale(.94);opacity:.8}
+.big-btn.B{background:#1e40af;box-shadow:0 4px 16px #1e40af55}
+.big-btn.P{background:#991b1b;box-shadow:0 4px 16px #991b1b55}
+.big-btn.T{background:#065f46}
+.pair-btns{display:flex;gap:8px;margin-bottom:10px}
+.pair-btn{flex:1;padding:10px 0;border-radius:10px;background:#0f172a;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .1s}
+.pair-btn:active{opacity:.7}
+.pair-btn.bb{border:1px solid #1e40af;color:#60a5fa}
+.pair-btn.pp{border:1px solid #991b1b;color:#f87171}
+.pair-btn.bp{border:1px solid #374151;color:#a78bfa}
+.manual-row{display:flex;gap:8px}
+.manual-inp{flex:1;background:#1f2937;border:1px solid #374151;border-radius:10px;padding:11px 12px;color:#e5e7eb;font-size:13px;outline:none}
+.manual-inp::placeholder{color:#374151}
+.add-btn{background:#7c3aed;color:#fff;border:none;border-radius:10px;padding:11px 16px;font-weight:800;font-size:18px;cursor:pointer}
+.new-btn{background:#111827;color:#4b5563;border:1px solid #1f2937;border-radius:10px;padding:11px 12px;font-size:11px;font-weight:700;cursor:pointer}
+
+/* SHOE */
+.shoe-wrap{background:#111827;border-radius:12px;padding:10px;margin-bottom:12px}
+.shoe-meta{font-size:9px;color:#374151;margin-bottom:6px;letter-spacing:1px}
+.shoe-chips{display:flex;flex-wrap:wrap;gap:4px;min-height:28px}
+.chip{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;position:relative;flex-shrink:0}
+.chip.B{background:#1e40af;box-shadow:0 0 5px #3b82f644}
+.chip.P{background:#991b1b;box-shadow:0 0 5px #ef444444}
+.chip.T{background:#065f46;box-shadow:0 0 5px #22c55e44}
+.chip-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;border:1px solid #0a0a0f}
+.chip-dot.bb{background:#60a5fa}
+.chip-dot.pp{background:#f87171}
+.chip-dot.bp{background:#f59e0b}
+
+/* PREDICTION */
+.pred-banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.pred-big{font-size:42px;font-weight:900}
+.pred-sub{font-size:10px;color:rgba(255,255,255,.4)}
+.pred-label{font-size:16px;font-weight:800;color:#e5e7eb}
+.pred-vote{margin-left:auto;text-align:right;font-size:10px;font-weight:700}
+
+/* COMBAT */
+.model-row{background:#0d1117;border-radius:10px;padding:8px 10px;margin-bottom:5px;display:flex;align-items:center;gap:8px}
+.model-info{flex:1;min-width:0}
+.model-name{font-size:10px;font-weight:700;color:#6b7280}
+.model-why{font-size:10px;color:#374151;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.model-pred{padding:3px 10px;border-radius:6px;font-weight:800;font-size:12px;flex-shrink:0}
+.model-pred.B{background:#1e40af;color:#fff}
+.model-pred.P{background:#991b1b;color:#fff}
+.model-pred.none{background:#1f2937;color:#374151}
+.vote-box{display:flex;gap:8px;margin-top:8px}
+.vote-left{flex:1;background:#0d1117;border-radius:10px;padding:10px;text-align:center}
+.vote-label{font-size:9px;color:#6b7280;margin-bottom:2px}
+.vote-big{font-size:28px;font-weight:900}
+.vote-sub{font-size:10px;color:#4b5563}
+.debate-box{flex:1.5;border-radius:10px;padding:10px}
+.debate-box.B{background:#1e3a8a}
+.debate-box.P{background:#7f1d1d}
+.debate-box.none{background:#1f2937}
+
+/* VISION */
+.vision-toggle{background:#111827;border-radius:12px;width:100%;padding:12px 14px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#9ca3af;margin-bottom:0;border:none;cursor:pointer}
+.vision-body{background:#111827;border-radius:0 0 12px 12px;padding:12px 14px;border-top:1px solid #1f2937;margin-bottom:12px}
+.paste-zone{min-height:80px;background:#0d1117;border:2px dashed #1f2937;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;margin-bottom:10px;transition:all .2s;cursor:pointer}
+.paste-zone.over{background:#1e3a5f;border-color:#3b82f6}
+
+/* Upload zone (standalone) */
+.upload-zone{position:relative;border-radius:12px;overflow:hidden;margin-bottom:10px}
+.upload-zone-inner{background:#111827;border:2px dashed #374151;border-radius:12px;padding:24px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.upload-zone input[type=file]{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+
+/* LEARN */
+.src-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.src-btn{padding:10px 4px;border-radius:10px;border:2px solid transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s}
+.src-btn.active{border-color:#f472b6;background:#db2777}
+.src-btn.inactive{background:#1f2937}
+.src-ic{font-size:22px}
+.src-lb{font-size:9px;font-weight:700}
+.src-lb.active{color:#fff}
+.src-lb.inactive{color:#6b7280}
+textarea{background:#1f2937;border:1px solid #374151;border-radius:10px;padding:12px;color:#e5e7eb;font-size:13px;resize:none;outline:none;width:100%}
+.learn-btn{width:100%;margin-top:14px;padding:16px;font-weight:800;font-size:15px;border:none;border-radius:12px;cursor:pointer;transition:all .2s}
+.learn-btn.active{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+.learn-btn.disabled{background:#1f2937;color:#374151;cursor:not-allowed}
+.learn-log{margin-top:10px;background:#111827;border-radius:10px;padding:12px;font-size:12px;color:#9ca3af;line-height:1.7}
+
+/* THEORY CARD */
+.theory-card{background:#111827;border-radius:12px;padding:12px;margin-bottom:10px}
+.theory-card.ok{border:1px solid #14532d}
+.theory-card.bad{border:1px solid #450a0a}
+.theory-card.unk{border:1px solid #1f2937}
+.pill{padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;display:inline-block}
+.pill.ok{background:#14532d;color:#4ade80}
+.pill.bad{background:#450a0a;color:#f87171}
+.pill.unk{background:#1c1917;color:#a8a29e}
+
+/* BRAIN */
+.bar-wrap{margin-bottom:8px}
+.bar-row{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
+.bar-track{height:4px;background:#1f2937;border-radius:2px}
+.bar-fill{height:100%;border-radius:2px;background:#7c3aed;transition:width .4s}
+.hourly-bars{display:flex;gap:1px;align-items:flex-end;height:50px}
+.hourly-bar{flex:1;border-radius:1px;transition:height .3s}
+
+/* HISTORY */
+.hist-row{display:flex;align-items:center;gap:10px;background:#111827;border-radius:10px;padding:8px 12px;margin-bottom:5px}
+
+/* DEBATE BTN */
+.debate-btn{width:100%;padding:13px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:14px;margin-bottom:12px;cursor:pointer;transition:opacity .2s}
+.debate-btn:active{opacity:.8}
+
+/* PROGRESS */
+.progress-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#7c3aed;animation:pulse .8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ADD THEORY BTN */
+.redeb-btn{margin-left:auto;padding:3px 10px;background:#1f2937;border:1px solid #374151;border-radius:6px;color:#9ca3af;cursor:pointer;font-size:10px;font-family:inherit}
+</style>
+</head>
+<body>
+
+<!-- STORAGE KEY -->
+<script>
+const MODEL="claude-sonnet-4-6";
+const BRAIN_KEY="bcr_brain_v5";
+const KB_KEY="bcr_kb_v5";
+
+// ── MEMORY STORE (persists in sessionStorage + localStorage) ──
+function stGet(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}}
+function stSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+// ── CLAUDE API ──
+async function callAI(prompt,imgB64,imgType){
+  const content=[];
+  if(imgB64&&imgType)content.push({type:"image",source:{type:"base64",media_type:imgType,data:imgB64}});
+  content.push({type:"text",text:prompt});
+  const r=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:MODEL,max_tokens:1500,messages:[{role:"user",content}]})
+  });
+  const d=await r.json();
+  if(d.error)throw new Error(d.error.message);
+  return d.content.map(i=>i.text||"").join("");
+}
+async function callAISearch(prompt){
+  const r=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:MODEL,max_tokens:1500,tools:[{type:"web_search_20250305",name:"web_search"}],messages:[{role:"user",content:prompt}]})
+  });
+  const d=await r.json();
+  if(d.error)throw new Error(d.error.message);
+  return d.content.map(i=>i.text||"").join("");
+}
+function parseJ(s){return JSON.parse(s.replace(/```json|```/g,"").trim());}
+
+// ── DEFAULTS ──
+function defBrain(){return{sw:{streak:1,sbreak:1,alt:1,freq:1,hot:1,pat3:1,dragon:1},ss:{streak:{c:0,t:0},sbreak:{c:0,t:0},alt:{c:0,t:0},freq:{c:0,t:0},hot:{c:0,t:0},pat3:{c:0,t:0},dragon:{c:0,t:0}},cw:{streak:{w:1,c:0,t:0},frequency:{w:1,c:0,t:0},pattern:{w:1,c:0,t:0},theory:{w:1,c:0,t:0},hot_zone:{w:1,c:0,t:0}},hourly:Array.from({length:24},(_,h)=>({h,B:0,P:0,T:0,c:0,t:0})),life:{c:0,t:0},hands:0,sessions:0};}
+function defKB(){return{theories:[],patterns:[],srcLog:[],total:0};}
+function defSess(tid){return{tid,shoe:[],n:0,cnt:{B:0,P:0,T:0},lastPred:null,lastSig:null,acc:{c:0,t:0}};}
+
+// ── STATE ──
+let brain=stGet(BRAIN_KEY)||defBrain();
+let kb=stGet(KB_KEY)||defKB();
+let sess=defSess("Bàn 1");
+let combat=null,debate=null;
+let currentTab="combat",currentLearnSub="input",currentSrcType="url";
+let imgLearnData=null,imgLearnPrev=null;
+let visionData=null;
+let camStream=null,camFor="combat";
+let visionOpen=false;
+let apiStatus="checking";
+
+// ── STRATEGY ──
+function runStrats(shoe){
+  const bp=shoe.map(h=>h.m).filter(r=>r==="B"||r==="P");
+  const s={};
+  let st=0,sv=null;
+  for(let i=bp.length-1;i>=0;i--){if(!sv){sv=bp[i];st=1;}else if(bp[i]===sv)st++;else break;}
+  s.streak=st>=2?sv:null; s.sbreak=st>=4?(sv==="B"?"P":"B"):null;
+  const l4=bp.slice(-4).join(""); s.alt=l4==="BPBP"?"B":l4==="PBPB"?"P":null;
+  const w10=bp.slice(-10),b10=w10.filter(x=>x==="B").length;
+  s.freq=w10.length>=5?(b10>w10.length-b10?"B":"P"):null;
+  const w20=bp.slice(-20);
+  if(w20.length>=10){const br=w20.filter(x=>x==="B").length/w20.length;s.hot=br>0.55?"B":br<0.45?"P":null;}else s.hot=null;
+  if(bp.length>=6){const l3=bp.slice(-3).join(""),hits=[];for(let i=0;i<bp.length-3;i++){if(bp.slice(i,i+3).join("")===l3&&bp[i+3])hits.push(bp[i+3]);}if(hits.length>=2){const bh=hits.filter(x=>x==="B").length;s.pat3=bh>hits.length/2?"B":"P";}else s.pat3=null;}else s.pat3=null;
+  s.dragon=st>=3?sv:null;
+  return s;
+}
+function wVote(sigs,w){
+  let b=0,p=0;const tw=Object.values(w).reduce((a,v)=>a+v,0)||1;
+  for(const[k,sig]of Object.entries(sigs)){if(!sig)continue;const wk=(w[k]||1)/tw;if(sig==="B")b+=wk;else p+=wk;}
+  if(!b&&!p)return{pred:null,conf:0};
+  const pred=b>=p?"B":"P";return{pred,conf:Math.round(Math.max(b,p)/(b+p)*100)};
+}
+function runCombat(shoe){
+  const bp=shoe.map(h=>h.m).filter(r=>r==="B"||r==="P");
+  const R={};
+  let st=0,sv=null;for(let i=bp.length-1;i>=0;i--){if(!sv){sv=bp[i];st=1;}else if(bp[i]===sv)st++;else break;}
+  R.streak={pred:st>=2?sv:null,why:"Streak "+st+"×"+(sv||"—")};
+  const w=bp.slice(-15),bw=w.filter(x=>x==="B").length,fr=w.length?bw/w.length:0.5;
+  R.frequency={pred:fr>0.5?"B":fr<0.5?"P":null,why:"B="+Math.round(fr*100)+"%/15tay"};
+  let pm=null,pmW="Không tìm thấy pattern";
+  if(bp.length>=3){const p3=bp.slice(-3).join(""),hits=[];for(let i=0;i<bp.length-3;i++){if(bp.slice(i,i+3).join("")===p3&&bp[i+3])hits.push(bp[i+3]);}if(hits.length>=2){const bh=hits.filter(x=>x==="B").length;pm=bh>hits.length/2?"B":"P";pmW=p3+"→"+pm+"("+hits.length+"×)";}}
+  R.pattern={pred:pm,why:pmW};
+  let tb=null,tbW="Chưa có lý thuyết";
+  if(kb.patterns?.length>0){const cur=bp.slice(-4).join("");const m=kb.patterns.find(p=>cur.endsWith(p.pat)&&p.conf>0.6);if(m){tb=m.out;tbW='KB:"'+m.pat+'"→'+m.out+'('+Math.round(m.conf*100)+'%)';}}
+  R.theory={pred:tb,why:tbW};
+  const hr=new Date().getHours(),hs=brain.hourly[hr],ht=(hs.B||0)+(hs.P||0);
+  let hz=null,hzW="Chưa đủ dữ liệu";if(ht>=10){const br=(hs.B||0)/ht;hz=br>0.52?"B":br<0.48?"P":null;hzW=hr+"h:B="+Math.round(br*100)+"%";}
+  R.hot_zone={pred:hz,why:hzW};
+  let bV=0,pV=0;const tw=Object.values(brain.cw).reduce((a,b)=>a+b.w,0)||1;
+  for(const[k,m]of Object.entries(R)){if(!m.pred)continue;const w=(brain.cw[k]?.w||1)/tw;if(m.pred==="B")bV+=w;else pV+=w;}
+  const pred=bV>pV?"B":pV>bV?"P":null;
+  return{models:R,vote:{pred,conf:pred?Math.round(Math.max(bV,pV)/(bV+pV)*100):0,bV:Math.round(bV*100),pV:Math.round(pV*100)}};
+}
+
+// ── CHIP ──
+function chipHTML(h,size=26){
+  const dot=h.bb&&h.pp?'<div class="chip-dot bp"></div>':h.bb?'<div class="chip-dot bb"></div>':h.pp?'<div class="chip-dot pp"></div>':"";
+  return`<div class="chip ${h.m}" style="width:${size}px;height:${size}px;font-size:${size*.38}px">${h.m}${dot}</div>`;
+}
+function pillHTML(text,cls){return`<span class="pill ${cls}">${text}</span>`;}
+
+// ── SAVE ──
+function save(){brain.updatedAt=Date.now();kb.updatedAt=Date.now();stSet(BRAIN_KEY,brain);stSet(KB_KEY,kb);}
+
+// ── ADD HAND ──
+function addHand(main,bb=false,pp=false){
+  const prev=sess.lastPred,prevSig=sess.lastSig;
+  const n=++sess.n;
+  sess.shoe.push({m:main,bb,pp,n,ts:Date.now()});
+  sess.cnt[main]++;
+  const sigs=runStrats(sess.shoe);
+  const{pred}=wVote(sigs,brain.sw);
+  const hit=prev&&(main==="B"||main==="P")&&prev===main;
+  if(prev&&(main==="B"||main==="P")){sess.acc.c+=hit?1:0;sess.acc.t++;}
+  sess.lastPred=pred;sess.lastSig=sigs;
+
+  const hr=new Date().getHours();
+  if(prev&&(main==="B"||main==="P")&&prevSig){
+    for(const k of Object.keys(brain.sw)){
+      const sig=prevSig[k];if(!sig)continue;
+      brain.ss[k].t++;
+      if(sig===main){brain.ss[k].c++;brain.sw[k]=Math.min(5,brain.sw[k]*1.1);}
+      else brain.sw[k]=Math.max(0.1,brain.sw[k]*0.9);
+    }
+    const tot=Object.values(brain.sw).reduce((a,v)=>a+v,0)||1;
+    for(const k of Object.keys(brain.sw))brain.sw[k]/=tot;
+    brain.life.c+=hit?1:0;brain.life.t++;
+  }
+  brain.hands++;
+  brain.hourly[hr][main]=(brain.hourly[hr][main]||0)+1;
+  if(prev&&(main==="B"||main==="P")){brain.hourly[hr].t=(brain.hourly[hr].t||0)+1;brain.hourly[hr].c=(brain.hourly[hr].c||0)+(hit?1:0);}
+
+  if(combat?.models&&prev&&(main==="B"||main==="P")){
+    for(const[mk,mm]of Object.entries(combat.models)){
+      if(!mm.pred)continue;const cm=brain.cw[mk]||{w:1,c:0,t:0};cm.t++;
+      if(mm.pred===main){cm.c++;cm.w=Math.min(5,cm.w*1.1);}else cm.w=Math.max(0.1,cm.w*0.9);
+      brain.cw[mk]=cm;
+    }
+  }
+  save();
+  if(sess.shoe.length>=3){combat=runCombat(sess.shoe);debate=null;}
+  render();
+}
+
+// ── RENDER HELPERS ──
+function lifeAcc(){return brain.life.t>0?Math.round(brain.life.c/brain.life.t*100):0;}
+function sessAcc(){return sess.acc.t>0?Math.round(sess.acc.c/sess.acc.t*100):0;}
+const CLR={B:{bg:"#1e40af55",glow:"#3b82f6",label:"BANKER"},P:{bg:"#991b1b55",glow:"#ef4444",label:"PLAYER"},T:{bg:"#065f4655",glow:"#22c55e",label:"HÒA"}};
+
+// ── MAIN RENDER ──
+function render(){
+  const la=brain.life,acc=lifeAcc(),sa=sessAcc();
+  const okT=(kb.theories||[]).filter(t=>t.v==="CHẤP NHẬN"||t.v==="CHẤP NHẬN CÓ ĐIỀU KIỆN");
+  const hr=new Date().getHours();
+
+  // Header
+  document.getElementById("api-badge").textContent=apiStatus==="ok"?"✓ API":apiStatus==="local"?"⚠ LOCAL":apiStatus==="err"?"✗ API":"⟳ API";
+  document.getElementById("api-badge").className="api-badge "+(apiStatus==="ok"?"api-ok":apiStatus==="err"||apiStatus==="local"?"api-err":"api-chk");
+  document.getElementById("hdr-sub").textContent=brain.hands+"tay · "+okT.length+"LT · "+(la.t>0?acc+"% acc":"Chưa có dữ liệu");
+  const accEl=document.getElementById("hdr-acc");accEl.textContent=la.t>0?acc+"%":"—";accEl.style.color=acc>=55?"#4ade80":acc>=50?"#f59e0b":"#ef4444";
+
+  // Table buttons
+  document.querySelectorAll(".tbtn").forEach(b=>{b.className="tbtn "+(b.dataset.t===sess.tid?"active":"inactive");});
+
+  // Tabs
+  document.querySelectorAll(".tab").forEach(b=>{b.className="tab"+(b.dataset.tab===currentTab?" active":"");});
+
+  // COMBAT TAB
+  if(currentTab==="combat"){
+    renderCombatTab(sa,okT,hr);
+  }else if(currentTab==="learn"){
+    renderLearnTab(okT);
+  }else if(currentTab==="brain"){
+    renderBrainTab(acc,la,hr);
+  }else{
+    renderHistoryTab(sa);
+  }
+}
+
+function renderCombatTab(sa,okT,hr){
+  const shoe=sess.shoe;
+  // Meta
+  document.getElementById("shoe-meta").textContent=sess.tid+" · TAY#"+sess.n+" · "+sa+"%PHIÊN · B:"+sess.cnt.B+" P:"+sess.cnt.P+" T:"+sess.cnt.T;
+  // Shoe chips
+  document.getElementById("shoe-chips").innerHTML=shoe.length===0?'<span style="color:#1f2937;font-size:12px;padding:4px 0">Chưa có tay nào...</span>':shoe.slice(-42).map(h=>chipHTML(h)).join("");
+  // Prediction
+  const pb=document.getElementById("pred-banner");
+  if(sess.lastPred){
+    const c=CLR[sess.lastPred];
+    pb.style.display="flex";pb.style.background="linear-gradient(135deg,"+c.bg+",#111827)";pb.style.border="1px solid "+c.glow+"44";
+    document.getElementById("pred-big").textContent=sess.lastPred;document.getElementById("pred-big").style.color=c.glow;
+    document.getElementById("pred-label").textContent=c.label;
+    if(combat)document.getElementById("pred-vote").innerHTML="<div style='font-size:9px;color:#4b5563'>VOTE</div><div style='font-size:14px;font-weight:900;color:"+c.glow+"'>B:"+combat.vote.bV+"% / P:"+combat.vote.pV+"%</div>";
+  }else pb.style.display="none";
+  // Combat
+  const cb=document.getElementById("combat-section");
+  if(combat){
+    cb.innerHTML=`<div class="card"><div class="card-title">⚔️ 5 MÔ HÌNH SONG SONG</div>`+
+      Object.entries(combat.models).map(([k,m])=>{
+        const cm=brain.cw[k]||{w:1,c:0,t:0};const ac=cm.t>0?Math.round(cm.c/cm.t*100):null;
+        return`<div class="model-row"><div class="model-info"><div class="model-name">${k.toUpperCase()}${ac!==null?" <span style='color:#374151;font-weight:400'>· "+ac+"%/"+cm.t+"</span>":""}</div><div class="model-why">${m.why}</div></div><span class="model-pred ${m.pred||"none"}">${m.pred||"—"}</span></div>`;
+      }).join("")+
+      `<div class="vote-box"><div class="vote-left"><div class="vote-label">VOTE</div><div class="vote-big" style="color:${combat.vote.pred==="B"?"#3b82f6":combat.vote.pred==="P"?"#ef4444":"#6b7280"}">${combat.vote.pred||"—"}</div><div class="vote-sub">B:${combat.vote.bV}% P:${combat.vote.pV}%</div></div>`+
+      (debate?`<div class="debate-box ${debate.finalPred||"none"}"><div style="font-size:9px;color:rgba(255,255,255,.3)">KẾT LUẬN AI</div><div style="font-size:24px;font-weight:900;color:#fff">${debate.finalPred==="PASS"?"PASS":(CLR[debate.finalPred]?.label||"—")}</div><div style="font-size:11px;color:rgba(255,255,255,.5)">${debate.finalConf}% tự tin</div></div>`:"")
+      +`</div></div>`+
+      (debate?`<div class="card"><div class="card-title" style="color:#db2777">🤖 PHÂN TÍCH AI</div><div style="font-size:12px;color:#d1d5db;line-height:1.6;margin-bottom:6px">${debate.analysis}</div>${debate.conflicts?`<div style="font-size:11px;color:#f87171;margin-bottom:4px">⚡ ${debate.conflicts}</div>`:""}${debate.warning?`<div style="background:#451a03;border-radius:8px;padding:6px 10px;font-size:11px;color:#fb923c">${debate.warning}</div>`:""}</div>`:"")
+      +`<button class="debate-btn" onclick="doDebate()">${debate?"🤖 AI Phản Biện Sâu (Làm mới)":"🤖 AI Phản Biện Sâu"}</button>`;
+  }else{
+    const rem=3-shoe.length;
+    cb.innerHTML=`<div style="background:#111827;border-radius:14px;padding:20px;margin-bottom:12px;text-align:center;border:1px dashed #1f2937"><div style="font-size:32px;margin-bottom:6px">⚔️</div><div style="font-size:12px;color:#4b5563">Nhập ${rem>0?rem+" tay nữa":"tay để"} kích hoạt Combat AI</div>${okT.length>0?`<div style="font-size:11px;color:#7c3aed;margin-top:4px">🎓 ${okT.length} lý thuyết sẵn sàng</div>`:""}</div>`;
+  }
+}
+
+function renderLearnTab(okT){
+  const t=document.getElementById("learn-tab-content");
+  const sub=document.getElementById("learn-sub-tabs");
+  sub.querySelectorAll("button").forEach(b=>{b.style.background=b.dataset.sub===currentLearnSub?"#7c3aed":"#1f2937";b.style.color=b.dataset.sub===currentLearnSub?"#fff":"#6b7280";});
+  if(currentLearnSub==="input")renderLearnInput();
+  else if(currentLearnSub==="theories")renderTheories(okT);
+  else renderDebates();
+}
+function renderLearnInput(){
+  const c=document.getElementById("learn-input-content");
+  // Update src type buttons
+  c.querySelectorAll(".src-btn").forEach(b=>{
+    const a=b.dataset.src===currentSrcType;b.className="src-btn "+(a?"active":"inactive");
+    b.querySelector(".src-lb").className="src-lb "+(a?"active":"inactive");
+  });
+}
+function renderTheories(okT){
+  const el=document.getElementById("theories-list");
+  const all=(kb.theories||[]).slice().reverse();
+  if(!all.length){el.innerHTML='<div style="text-align:center;padding:40px;color:#374151"><div style="font-size:32px;margin-bottom:8px">📚</div>Chưa có lý thuyết</div>';return;}
+  el.innerHTML=all.map(t=>{
+    const cls=t.v==="CHẤP NHẬN"?"ok":t.v==="BÁC BỎ"?"bad":"unk";
+    const pcls=cls;
+    return`<div class="theory-card ${cls}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">
+        <div style="font-size:12px;font-weight:700;color:#e5e7eb;flex:1">${t.title}</div>
+        ${pillHTML(t.v||"?",pcls)}
+      </div>
+      <div style="font-size:11px;color:#6b7280;line-height:1.5;margin-bottom:8px">${(t.content||"").slice(0,130)}...</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        ${t.pat?pillHTML("📐"+t.pat,""):""}
+        ${t.out?`<span class="pill" style="background:${t.out==="B"?"#1e3a8a":"#7f1d1d"};color:#fff">→${t.out}</span>`:""}
+        ${pillHTML(Math.round((t.conf||0)*100)+"%","")}
+        <button class="redeb-btn" onclick="redebate(${t.id})" style="${reDebating===t.id?"opacity:.5":""}">${reDebating===t.id?"⏳":"🤔 Phản biện lại"}</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function renderDebates(){
+  const el=document.getElementById("debates-list");
+  const all=(kb.theories||[]).filter(t=>t.debates?.length).slice().reverse();
+  if(!all.length){el.innerHTML='<div style="text-align:center;padding:40px;color:#374151"><div style="font-size:32px;margin-bottom:8px">🗣️</div>Chưa có phản biện</div>';return;}
+  el.innerHTML=all.map(t=>{
+    const d=t.debates[t.debates.length-1];
+    return`<div class="card"><div style="font-size:12px;font-weight:700;color:#e5e7eb;margin-bottom:8px">${t.title}</div>
+    ${(d.q||[]).map((q,i)=>`<div style="margin-bottom:8px"><div style="font-size:11px;color:#f59e0b;margin-bottom:2px">❓ ${q}</div><div style="font-size:11px;color:#9ca3af;padding-left:10px;line-height:1.5">${(d.a||[])[i]||""}</div></div>`).join("")}
+    ${d.backtest?`<div style="background:#0d1117;border-radius:8px;padding:8px;font-size:10px;color:#6b7280;margin-top:6px">📊 ${d.backtest}</div>`:""}
+    <div style="margin-top:8px;display:flex;gap:6px;align-items:center">
+      ${pillHTML(d.verdict||"?",d.verdict==="CHẤP NHẬN"?"ok":d.verdict==="BÁC BỎ"?"bad":"unk")}
+      <span style="font-size:10px;color:#4b5563">${(d.explain||"").slice(0,80)}</span>
+    </div></div>`;
+  }).join("");
+}
+function renderBrainTab(acc,la,hr){
+  const el=document.getElementById("brain-content");
+  const maxH=Math.max(...brain.hourly.map(x=>(x.B||0)+(x.P||0)+(x.T||0)),1);
+  el.innerHTML=`
+    <div class="card"><div class="card-title" style="color:#4ade80">LIFETIME ACCURACY</div>
+      <div style="font-size:44px;font-weight:900;color:${acc>=55?"#4ade80":acc>=50?"#f59e0b":"#ef4444"}">${la.t>0?acc+"%":"—"}</div>
+      <div style="font-size:12px;color:#4b5563">${la.c}/${la.t} dự đoán đúng</div>
+    </div>
+    <div class="card"><div class="card-title">TRỌNG SỐ 7 CHIẾN LƯỢC</div>
+    ${Object.entries({streak:"Streak Follow",sbreak:"Streak Break",alt:"Xen Kẽ",freq:"Tần Suất",hot:"Nóng/Lạnh",pat3:"Pattern-3",dragon:"Dragon Tail"}).map(([k,nm])=>{
+      const w=brain.sw[k]||1;const st=brain.ss[k]||{c:0,t:0};const ac=st.t>0?Math.round(st.c/st.t*100):null;
+      return`<div class="bar-wrap"><div class="bar-row"><span style="color:#9ca3af">${nm}</span><span style="color:#7c3aed;font-weight:700">${Math.round(w*100)/100}${ac!==null?" <span style='color:#374151'>· "+ac+"%/"+st.t+"</span>":""}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,Math.round(w/5*100))}%"></div></div></div>`;
+    }).join("")}</div>
+    <div class="card"><div class="card-title" style="color:#f59e0b">COMBAT MODEL WEIGHTS</div>
+    ${Object.entries(brain.cw||{}).map(([k,cm])=>{const ac=cm.t>0?Math.round(cm.c/cm.t*100):null;return`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1f2937;font-size:11px"><span style="color:#9ca3af">${k.toUpperCase()}</span><span style="color:#f59e0b">${Math.round(cm.w*10)/10}w ${ac!==null?"<span style='color:#4b5563'>· "+ac+"%/"+cm.t+"</span>":""}</span></div>`;}).join("")}</div>
+    <div class="card"><div class="card-title" style="color:#db2777">THỐNG KÊ GIỜ · ${hr}:00</div>
+      <div class="hourly-bars">${brain.hourly.map((hs,h)=>{const tot=(hs.B||0)+(hs.P||0)+(hs.T||0);const ht=tot>0?Math.max(3,Math.round(tot/maxH*48)):2;return`<div class="hourly-bar" style="height:${ht}px;background:${h===hr?"#db2777":tot>0?"#374151":"#111827"}" title="${h}h:${tot}tay"></div>`;}).join("")}</div>
+      <div style="display:flex;justify-content:space-between;font-size:8px;color:#374151;margin-top:3px"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>
+    </div>
+    <button onclick="if(confirm('Reset toàn bộ?')){brain=defBrain();kb=defKB();sess=defSess(sess.tid);combat=null;debate=null;save();render();}" style="width:100%;padding:11px;background:transparent;border:1px solid #450a0a;border-radius:10px;color:#7f1d1d;cursor:pointer;font-size:12px;font-family:inherit">🗑️ Reset Brain + Knowledge Base</button>
+  `;
+}
+function renderHistoryTab(sa){
+  const el=document.getElementById("history-content");
+  el.innerHTML=`<div style="font-size:14px;font-weight:700;margin-bottom:2px">📋 Lịch Sử</div>
+  <div style="font-size:11px;color:#4b5563;margin-bottom:14px">${sess.tid} · ${sess.n}tay · B:${sess.cnt.B} P:${sess.cnt.P} T:${sess.cnt.T} · ${sa}%phiên</div>
+  ${sess.shoe.length===0?'<div style="text-align:center;padding:40px;color:#374151">Chưa có dữ liệu</div>':
+  [...sess.shoe].reverse().map(h=>`<div class="hist-row">${chipHTML(h,32)}<div style="flex:1"><div style="font-size:12px;font-weight:700">Tay #${h.n}</div><div style="font-size:10px;color:#4b5563">${{B:"BANKER",P:"PLAYER",T:"HÒA"}[h.m]}${h.bb?" · 🔵BB":""}${h.pp?" · 🔴PP":""}</div></div><div style="font-size:10px;color:#374151">${new Date(h.ts).toLocaleTimeString("vi-VN")}</div></div>`).join("")}`;
+}
+
+// ── AI DEBATE ──
+async function doDebate(){
+  if(!combat)return;
+  const btn=document.getElementById("combat-section").querySelector(".debate-btn");
+  if(btn){btn.disabled=true;btn.textContent="🤖 Đang phân tích...";}
+  const shStr=sess.shoe.slice(-20).map(h=>h.m).join("");
+  const mSum=Object.entries(combat.models).map(([k,m])=>`${k}:${m.pred||"—"}(${m.why})`).join(" | ");
+  const th=(kb.theories||[]).filter(t=>t.v!=="BÁC BỎ").slice(0,3).map(t=>t.title).join(", ");
+  try{
+    const raw=await callAI(`AI Baccarat. Shoe:${shStr}\nModels:${mSum}\nVote:${combat.vote.pred||"—"} B${combat.vote.bV}%/P${combat.vote.pV}%\nLý thuyết:${th||"chưa có"}\nPhân tích xung đột, dự đoán cuối.\nChỉ JSON:{"best":"","reason":"","conflicts":"","finalPred":"B|P|PASS","finalConf":80,"analysis":"","warning":""}`);
+    debate=parseJ(raw);
+  }catch(e){debate={finalPred:combat.vote.pred,finalConf:combat.vote.conf,analysis:"Lỗi: "+e.message,warning:""};}
+  render();
+}
+
+// ── LEARN ──
+let learning=false;
+let reDebating=null;
+
+async function doLearn(){
+  if(learning)return;
+  learning=true;
+  setLearnLog("🔍 Đang phân tích...");
+  try{
+    let raw="";
+    if(currentSrcType==="image"&&imgLearnData){
+      setLearnLog("🖼️ Gửi ảnh tới AI...");
+      raw=await callAI(`Phân tích ảnh Baccarat. Trích xuất lý thuyết.\nChỉ JSON:{"theories":[{"title":"","content":"","pattern":"","outcome":"","confidence":0.7}],"summary":""}`,imgLearnData.b64,imgLearnData.type);
+    }else{
+      const txt=document.getElementById("src-text")?.value||"";
+      if(!txt){setLearnLog("⚠️ Chưa nhập nội dung.");learning=false;return;}
+      if(currentSrcType==="url"||currentSrcType==="video"){
+        setLearnLog("🔎 Tìm kiếm nội dung...");
+        raw=await callAISearch(`Đọc/tìm nội dung Baccarat từ:"${txt}"\nTrích lý thuyết.\nChỉ JSON:{"theories":[{"title":"","content":"","pattern":"","outcome":"","confidence":0.7}],"summary":""}`);
+      }else{
+        raw=await callAI(`Phân tích văn bản Baccarat:\n"${txt.slice(0,3000)}"\nChỉ JSON:{"theories":[{"title":"","content":"","pattern":"","outcome":"","confidence":0.7}],"summary":""}`);
+      }
+    }
+    const parsed=parseJ(raw);
+    if(!parsed.theories?.length){setLearnLog("⚠️ Không tìm thấy lý thuyết.");learning=false;return;}
+    setLearnLog("✅ "+parsed.theories.length+" lý thuyết. Đang phản biện...");
+    const shStr=sess.shoe.slice(-20).map(h=>h.m).join("");
+    const newT=[];
+    for(let i=0;i<parsed.theories.length;i++){
+      const t=parsed.theories[i];
+      setLearnLog("🤔 Phản biện "+(i+1)+"/"+parsed.theories.length+": \""+t.title+"\"...");
+      const dRaw=await callAI(`Phản biện Socratic:\n"${t.title}"\n"${t.content}"\nPattern:"${t.pattern||"—"}"→${t.outcome||"?"}\nShoe:${shStr}\nChỉ JSON:{"q":["",""],"a":["",""],"backtest":"","verdict":"CHẤP NHẬN|CHẤP NHẬN CÓ ĐIỀU KIỆN|BÁC BỎ","conf":0.7,"explain":""}`);
+      let deb={verdict:"KHÔNG XÁC ĐỊNH",conf:t.confidence||0.5};
+      try{deb=parseJ(dRaw);}catch{}
+      const entry={id:Date.now()+i,title:t.title,content:t.content,pat:t.pattern||"",out:t.outcome||null,conf:deb.conf??t.confidence,v:deb.verdict,debates:[deb],src:(document.getElementById("src-text")?.value||"img").slice(0,50),addedAt:Date.now()};
+      newT.push(entry);
+      if(t.pattern&&t.outcome&&deb.verdict!=="BÁC BỎ"){
+        kb.patterns=[...(kb.patterns||[]),{pat:t.pattern,out:t.outcome,conf:deb.conf??0.6}];
+      }
+    }
+    kb.theories=[...(kb.theories||[]),...newT];
+    kb.total=(kb.total||0)+newT.length;
+    kb.srcLog=[...(kb.srcLog||[]),{type:currentSrcType,src:(document.getElementById("src-text")?.value||"img").slice(0,50),ts:Date.now(),n:newT.length}];
+    save();
+    setLearnLog("🎓 Xong! "+newT.length+" lý thuyết, "+newT.filter(x=>x.v==="CHẤP NHẬN").length+" chấp nhận.");
+    currentLearnSub="theories";
+    imgLearnData=null;imgLearnPrev=null;
+    render();
+  }catch(e){setLearnLog("❌ Lỗi: "+e.message);}
+  learning=false;
+}
+
+function setLearnLog(msg){
+  const el=document.getElementById("learn-log");if(el){el.style.display="block";el.textContent=msg;}
+}
+
+async function redebate(id){
+  if(reDebating)return;
+  reDebating=id;render();
+  const t=(kb.theories||[]).find(x=>x.id===id);if(!t){reDebating=null;return;}
+  const shStr=sess.shoe.slice(-20).map(h=>h.m).join("");
+  try{
+    const raw=await callAI(`Phản biện lại:"${t.title}"|"${t.content}"|Shoe:${shStr}\nChỉ JSON:{"q":["",""],"a":["",""],"backtest":"","verdict":"CHẤP NHẬN|CHẤP NHẬN CÓ ĐIỀU KIỆN|BÁC BỎ","conf":0.7,"explain":""}`);
+    const d=parseJ(raw);
+    const idx=(kb.theories||[]).findIndex(x=>x.id===id);
+    if(idx>=0){kb.theories[idx]={...kb.theories[idx],conf:d.conf??t.conf,v:d.verdict,debates:[...(kb.theories[idx].debates||[]),d]};save();}
+  }catch(e){console.error(e);}
+  reDebating=null;render();
+}
+
+// ── VISION ──
+async function analyzeVisionImage(b64,type){
+  document.getElementById("vision-loading").style.display="block";
+  document.getElementById("vision-result").innerHTML="";
+  try{
+    const raw=await callAI(`Đọc bảng Baccarat trong ảnh. Liệt kê từng tay.\nChỉ JSON:{"hands":[{"m":"B","bb":false,"pp":false}],"confidence":0.9,"notes":""}`,b64,type);
+    const d=parseJ(raw);
+    visionData=d;
+    const el=document.getElementById("vision-result");
+    el.innerHTML=`<div style="font-size:12px;color:#4ade80;margin:8px 0">✅ ${d.hands?.length||0} tay · ${Math.round((d.confidence||0)*100)}% tin cậy</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">${(d.hands||[]).map(h=>chipHTML({m:h.m||h.main,bb:h.bb||h.has_BB,pp:h.pp||h.has_PP})).join("")}</div>
+    <button onclick="addVisionHands()" style="width:100%;padding:11px;background:#4ade80;color:#000;border:none;border-radius:10px;font-weight:800;cursor:pointer;font-size:13px;font-family:inherit">✅ Thêm vào Shoe</button>`;
+  }catch(e){document.getElementById("vision-result").innerHTML='<div style="color:#f87171;font-size:12px;margin-top:8px">❌ Lỗi đọc bảng: '+e.message+'</div>';}
+  document.getElementById("vision-loading").style.display="none";
+}
+function addVisionHands(){
+  if(!visionData?.hands)return;
+  for(const h of visionData.hands)addHand(h.m||h.main,h.bb||h.has_BB||false,h.pp||h.has_PP||false);
+  visionData=null;document.getElementById("vision-result").innerHTML="";document.getElementById("vision-preview").style.display="none";
+}
+
+// ── CAMERA ──
+async function startCamera(forWhat){
+  camFor=forWhat;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920}}});
+    camStream=s;
+    const v=document.getElementById("cam-video");v.srcObject=s;v.style.display="block";
+    document.getElementById("cam-controls").style.display="flex";
+    document.getElementById("cam-start-"+forWhat).style.display="none";
+  }catch(e){alert("Không thể mở camera: "+e.message);}
+}
+function stopCamera(){
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+  document.getElementById("cam-video").style.display="none";
+  document.getElementById("cam-controls").style.display="none";
+  document.getElementById("cam-start-combat").style.display="block";
+  document.getElementById("cam-start-learn").style.display="none";
+}
+function captureCamera(){
+  const v=document.getElementById("cam-video"),c=document.getElementById("cam-canvas");
+  c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+  const dataUrl=c.toDataURL("image/jpeg",.85);const b64=dataUrl.split(",")[1];
+  stopCamera();
+  if(camFor==="combat"){
+    document.getElementById("vision-preview").src=dataUrl;document.getElementById("vision-preview").style.display="block";
+    analyzeVisionImage(b64,"image/jpeg");
+  }else{
+    imgLearnData={b64,type:"image/jpeg"};imgLearnPrev=dataUrl;
+    document.getElementById("img-preview").src=dataUrl;document.getElementById("img-preview").style.display="block";
+    document.getElementById("img-ready").style.display="block";
+  }
+}
+
+// ── FILE UPLOAD HANDLER ──
+function handleVisionFileUpload(input){
+  const f=input.files?.[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const b64=r.result.split(",")[1];
+    document.getElementById("vision-preview").src=r.result;document.getElementById("vision-preview").style.display="block";
+    analyzeVisionImage(b64,f.type);
+  };
+  r.readAsDataURL(f);
+}
+function handleLearnFileUpload(input){
+  const f=input.files?.[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    if(f.type.startsWith("image/")||f.type.startsWith("video/")){
+      imgLearnData={b64:r.result.split(",")[1],type:f.type};imgLearnPrev=r.result;
+      if(f.type.startsWith("image/")){document.getElementById("img-preview").src=r.result;document.getElementById("img-preview").style.display="block";}
+      const readyEl=document.getElementById("img-ready");
+      readyEl.style.display="block";
+      readyEl.textContent=f.type.startsWith("video/")?"✅ Video đã tải — Nhấn Học & Phản Biện":"✅ Ảnh đã sẵn sàng — Nhấn Học & Phản Biện";
+    }else{
+      document.getElementById("src-text-2").value="[File: "+f.name+"]\n"+r.result.slice(0,3000);
+      currentSrcType="text";
+      document.getElementById("src-url-area").style.display="none";
+      document.getElementById("src-text-area").style.display="block";
+      document.getElementById("src-image-area").style.display="none";
+    }
+    updateLearnBtn();
+  };
+  if(f.type.startsWith("image/")||f.type.startsWith("video/"))r.readAsDataURL(f);
+  else r.readAsText(f);
+}
+
+// ── HTML STRUCTURE ──
+document.body.innerHTML=`
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">🎴</div>
+    <div class="hdr-info">
+      <div class="hdr-title">BCR <span class="v">Vision</span> <span class="v2">v5</span> <span id="api-badge" class="api-badge api-chk">⟳ API</span></div>
+      <div id="hdr-sub" class="hdr-sub">Đang tải...</div>
+    </div>
+    <div id="hdr-acc" class="hdr-acc">—</div>
+  </div>
+  <div class="table-bar">
+    ${["Bàn 1","Bàn 2","Bàn 3","VIP","Online A","Online B"].map(t=>`<button class="tbtn inactive" data-t="${t}" onclick="switchTable('${t}')">${t}</button>`).join("")}
+  </div>
+</div>
+
+<div class="tabs">
+  ${[["combat","⚔️","Thực Chiến"],["learn","🎓","Tự Học"],["brain","🧠","Brain"],["history","📋","Lịch Sử"]].map(([v,ic,lb])=>`<button class="tab" data-tab="${v}" onclick="switchTab('${v}')"><span class="tab-ic">${ic}</span>${lb}</button>`).join("")}
+</div>
+
+<!-- COMBAT TAB -->
+<div id="tab-combat" style="padding:14px">
+  <div class="card" style="margin-bottom:12px">
+    <div id="shoe-meta" class="shoe-meta"></div>
+    <div class="big-btns">
+      <button class="big-btn B" ontouchstart="" onclick="addHand('B')">B</button>
+      <button class="big-btn P" ontouchstart="" onclick="addHand('P')">P</button>
+      <button class="big-btn T" ontouchstart="" onclick="addHand('T')">T</button>
+    </div>
+    <div class="pair-btns">
+      <button class="pair-btn bb" onclick="addHand('B',true,false)">B+🔵BB</button>
+      <button class="pair-btn pp" onclick="addHand('P',false,true)">P+🔴PP</button>
+      <button class="pair-btn bp" onclick="addHand('B',true,true)">B+PP</button>
+    </div>
+    <div class="manual-row">
+      <input id="manual-inp" class="manual-inp" placeholder="Gõ: B P T / B BB ..." onkeydown="if(event.key==='Enter')parseAdd()">
+      <button class="add-btn" onclick="parseAdd()">+</button>
+      <button class="new-btn" onclick="newShoe()">🔄</button>
+    </div>
+  </div>
+  <div class="shoe-wrap"><div id="shoe-chips" class="shoe-chips"></div></div>
+  <div id="pred-banner" class="pred-banner" style="display:none">
+    <div id="pred-big" class="pred-big"></div>
+    <div><div class="pred-sub">DỰ ĐOÁN TIẾP THEO</div><div id="pred-label" class="pred-label"></div></div>
+    <div id="pred-vote" class="pred-vote"></div>
+  </div>
+  <div id="combat-section"></div>
+  <!-- VISION -->
+  <button class="vision-toggle" onclick="toggleVision()">
+    <span>📸</span> Vision — Quét Bảng Đường
+    <span id="vision-arrow" style="margin-left:auto;font-size:10px;color:#374151">▼</span>
+  </button>
+  <div id="vision-body" style="display:none" class="vision-body">
+    <!-- FILE UPLOAD — hoạt động trên standalone browser -->
+    <div class="upload-zone" style="margin-bottom:10px">
+      <div class="upload-zone-inner">
+        <span style="font-size:28px">📁</span>
+        <span style="font-size:13px;font-weight:700;color:#9ca3af">Chọn Ảnh Bảng Đường</span>
+        <span style="font-size:10px;color:#4b5563">JPG · PNG · WebP</span>
+      </div>
+      <input type="file" accept="image/*" onchange="handleVisionFileUpload(this)">
+    </div>
+    <button id="cam-start-combat" onclick="startCamera('combat')" style="width:100%;padding:11px;background:#1f2937;border:1px solid #374151;border-radius:10px;color:#9ca3af;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit;margin-bottom:10px">📷 Chụp Camera</button>
+    <video id="cam-video" autoplay playsinline style="width:100%;border-radius:10px;background:#000;display:none;margin-bottom:8px"></video>
+    <canvas id="cam-canvas" style="display:none"></canvas>
+    <div id="cam-controls" style="display:none;gap:8px;margin-bottom:10px">
+      <button onclick="captureCamera()" style="flex:2;padding:13px;background:#db2777;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit">📸 Chụp</button>
+      <button onclick="stopCamera()" style="flex:1;padding:13px;background:#374151;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:14px;font-family:inherit">✕</button>
+    </div>
+    <img id="vision-preview" style="width:100%;border-radius:10px;max-height:180px;object-fit:cover;display:none;margin-bottom:8px">
+    <div id="vision-loading" style="display:none;text-align:center;padding:12px;color:#7c3aed;font-size:13px">🔍 Đang đọc bảng...</div>
+    <div id="vision-result"></div>
+  </div>
+  <div style="text-align:center;font-size:9px;color:#1f2937;margin-top:8px">⚠️ Chỉ để giải trí.</div>
+</div>
+
+<!-- LEARN TAB -->
+<div id="tab-learn" style="padding:14px;display:none">
+  <div style="font-size:14px;font-weight:700;margin-bottom:2px">🎓 Module Tự Học</div>
+  <div id="learn-meta" style="font-size:11px;color:#4b5563;margin-bottom:12px"></div>
+  <div id="learn-sub-tabs" style="display:flex;gap:6px;margin-bottom:14px">
+    ${[["input","📥 Nhập"],["theories","📚 Lý thuyết"],["debates","🗣️ Phản biện"]].map(([v,l])=>`<button data-sub="${v}" onclick="switchLearnSub('${v}')" style="flex:1;padding:9px 4px;font-size:11px;font-weight:700;background:#1f2937;color:#6b7280;border:none;border-radius:10px;cursor:pointer;font-family:inherit">${l}</button>`).join("")}
+  </div>
+  <div id="learn-input-content">
+    <div class="src-grid">
+      ${[["url","🔗","Link"],["text","📝","Text"],["image","🖼️","Ảnh/Video"],["video","🎬","Video Link"]].map(([v,ic,lb])=>`<button class="src-btn inactive" data-src="${v}" onclick="switchSrcType('${v}')"><span class="src-ic">${ic}</span><span class="src-lb inactive">${lb}</span></button>`).join("")}
+    </div>
+    <div id="src-url-area"><textarea id="src-text" rows="4" placeholder="Dán link TikTok / YouTube / Facebook..."></textarea><div style="font-size:10px;color:#4b5563;margin-top:4px">AI tìm kiếm và phân tích nội dung từ link</div></div>
+    <div id="src-text-area" style="display:none"><textarea id="src-text-2" rows="6" placeholder="Dán nội dung chiến lược Baccarat..."></textarea></div>
+    <div id="src-image-area" style="display:none">
+      <!-- FILE UPLOAD ảnh/video — hoạt động trong standalone browser -->
+      <div class="upload-zone" style="margin-bottom:10px">
+        <div class="upload-zone-inner">
+          <span style="font-size:28px">🖼️</span>
+          <span style="font-size:13px;font-weight:700;color:#9ca3af">Chọn Ảnh / Video</span>
+          <span style="font-size:10px;color:#4b5563">JPG · PNG · MP4 · MOV</span>
+        </div>
+        <input type="file" accept="image/*,video/*" onchange="handleLearnFileUpload(this)">
+      </div>
+      <img id="img-preview" style="width:100%;border-radius:10px;max-height:180px;object-fit:cover;display:none;margin-bottom:8px">
+      <div id="img-ready" style="display:none;background:#14532d;border-radius:8px;padding:8px;font-size:12px;color:#4ade80;text-align:center;margin-bottom:8px">✅ Ảnh đã sẵn sàng</div>
+      <button id="cam-start-learn" onclick="startCamera('learn')" style="width:100%;padding:11px;background:#1f2937;border:1px solid #374151;border-radius:10px;color:#9ca3af;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit">📷 Chụp bằng Camera</button>
+    </div>
+    <div id="src-video-area" style="display:none"><textarea id="src-text-3" rows="4" placeholder="Dán link video TikTok / YouTube / Facebook..."></textarea><div style="font-size:10px;color:#4b5563;margin-top:4px">AI tìm kiếm và phân tích video từ link</div></div>
+    <div id="learn-log" class="learn-log" style="display:none"></div>
+    <button id="learn-btn" class="learn-btn disabled" onclick="doLearn()">🎓 Học & Phản Biện</button>
+    <div id="src-log-wrap" style="margin-top:14px"></div>
+  </div>
+  <div id="theories-list" style="display:none"></div>
+  <div id="debates-list" style="display:none"></div>
+</div>
+
+<!-- BRAIN TAB -->
+<div id="tab-brain" style="padding:14px;display:none">
+  <div style="font-size:14px;font-weight:700;margin-bottom:2px">🧠 AI Brain</div>
+  <div id="brain-meta" style="font-size:11px;color:#4b5563;margin-bottom:14px"></div>
+  <div id="brain-content"></div>
+</div>
+
+<!-- HISTORY TAB -->
+<div id="tab-history" style="padding:14px;display:none">
+  <div id="history-content"></div>
+</div>
+`;
+
+// ── SWITCH FUNCTIONS ──
+function switchTab(v){currentTab=v;["combat","learn","brain","history"].forEach(t=>{document.getElementById("tab-"+t).style.display=t===v?"block":"none";});render();}
+function switchTable(t){sess=defSess(t);combat=null;debate=null;visionData=null;render();}
+function newShoe(){brain.sessions++;save();sess=defSess(sess.tid);combat=null;debate=null;visionData=null;render();}
+function parseAdd(){const inp=document.getElementById("manual-inp");const raw=inp.value.trim().toUpperCase();const tok=raw.split(/[\s,]+/);let m=null,bb=false,pp=false;for(const t of tok){if(t==="B"||t==="BANKER")m="B";else if(t==="P"||t==="PLAYER")m="P";else if(t==="T"||t==="TIE")m="T";else if(t==="BB")bb=true;else if(t==="PP")pp=true;}if(m){addHand(m,bb,pp);inp.value="";}}
+function toggleVision(){visionOpen=!visionOpen;document.getElementById("vision-body").style.display=visionOpen?"block":"none";document.getElementById("vision-arrow").textContent=visionOpen?"▲":"▼";}
+function switchLearnSub(v){
+  currentLearnSub=v;
+  ["learn-input-content","theories-list","debates-list"].forEach((id,i)=>{document.getElementById(id).style.display=["input","theories","debates"][i]===v?"block":"none";});
+  const okT=(kb.theories||[]).filter(t=>t.v==="CHẤP NHẬN"||t.v==="CHẤP NHẬN CÓ ĐIỀU KIỆN");
+  renderLearnTab(okT);
+}
+function switchSrcType(v){
+  currentSrcType=v;imgLearnData=null;imgLearnPrev=null;
+  document.getElementById("src-url-area").style.display=v==="url"?"block":"none";
+  document.getElementById("src-text-area").style.display=v==="text"?"block":"none";
+  document.getElementById("src-image-area").style.display=v==="image"?"block":"none";
+  document.getElementById("src-video-area").style.display=v==="video"?"block":"none";
+  renderLearnInput();updateLearnBtn();
+}
+function updateLearnBtn(){
+  const btn=document.getElementById("learn-btn");
+  let ok=false;
+  if(currentSrcType==="image") ok=!!imgLearnData;
+  else if(currentSrcType==="url") ok=!!(document.getElementById("src-text")?.value?.trim());
+  else if(currentSrcType==="text") ok=!!(document.getElementById("src-text-2")?.value?.trim());
+  else if(currentSrcType==="video") ok=!!(document.getElementById("src-text-3")?.value?.trim());
+  btn.className="learn-btn "+(ok&&!learning?"active":"disabled");
+  btn.disabled=!(ok&&!learning);
+}
+["src-text","src-text-2","src-text-3"].forEach(id=>{setTimeout(()=>{const el=document.getElementById(id);if(el)el.addEventListener("input",updateLearnBtn);},100);});
+
+// ── API CHECK ──
+async function checkAPI(){
+  // Kiểm tra scheme - content:// bị chặn CORS
+  const isContentScheme = location.protocol === "content:" || location.href.startsWith("content://");
+  const isFileScheme = location.protocol === "file:";
+  if(isContentScheme || isFileScheme){
+    apiStatus="local";
+    showSetupBanner();
+    render();
+    return;
+  }
+  try{
+    await callAI("Say OK");
+    apiStatus="ok";
+  }catch(e){
+    apiStatus="err";
+  }
+  render();
+}
+
+function showSetupBanner(){
+  const banner=document.createElement("div");
+  banner.id="setup-banner";
+  banner.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0a0f;z-index:9999;overflow-y:auto;padding:24px 20px;max-width:480px;margin:0 auto";
+  banner.innerHTML=`
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:48px;margin-bottom:8px">🎴</div>
+      <div style="font-size:22px;font-weight:900;color:#e5e7eb">BCR <span style="color:#7c3aed">Vision</span> <span style="color:#db2777">v5</span></div>
+      <div style="font-size:11px;color:#374151;margin-top:4px">Cần mở đúng cách để API hoạt động</div>
+    </div>
+
+    <div style="background:#450a0a;border-radius:12px;padding:14px;margin-bottom:16px">
+      <div style="font-size:12px;color:#fca5a5;font-weight:700;margin-bottom:6px">⚠️ Đang mở từ local file — API bị chặn</div>
+      <div style="font-size:11px;color:#f87171;line-height:1.7">File HTML cần được mở qua <b>HTTP</b>, không phải <b>content://</b> hoặc <b>file://</b></div>
+    </div>
+
+    <div style="font-size:13px;font-weight:700;color:#e5e7eb;margin-bottom:12px">✅ Cách mở đúng — chọn 1 trong 3:</div>
+
+    <!-- OPTION 1 -->
+    <div style="background:#111827;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #1e3a8a">
+      <div style="font-size:12px;font-weight:800;color:#60a5fa;margin-bottom:8px">🥇 CÁCH 1 — Dùng app trong Claude.ai</div>
+      <div style="font-size:11px;color:#9ca3af;line-height:1.8">
+        1. Mở <b style="color:#e5e7eb">claude.ai</b> trên Chrome<br>
+        2. Chat với Claude, nhấn vào artifact <b style="color:#e5e7eb">BCR v5</b><br>
+        3. Nhấn nút <b style="color:#e5e7eb">⧉ Open in new tab</b> (góc trên artifact)<br>
+        4. Tab mới mở → API hoạt động ✓
+      </div>
+    </div>
+
+    <!-- OPTION 2 -->
+    <div style="background:#111827;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #14532d">
+      <div style="font-size:12px;font-weight:800;color:#4ade80;margin-bottom:8px">🥈 CÁCH 2 — GitHub Pages (miễn phí, 5 phút)</div>
+      <div style="font-size:11px;color:#9ca3af;line-height:1.8">
+        1. Tạo tài khoản <b style="color:#e5e7eb">github.com</b><br>
+        2. Tạo repo mới → upload file <b style="color:#e5e7eb">BCR-v5-standalone.html</b><br>
+        3. Settings → Pages → Branch: main → Save<br>
+        4. Truy cập: <b style="color:#4ade80">yourusername.github.io/repo/BCR-v5-standalone.html</b><br>
+        5. Bookmark link này → dùng mãi mãi ✓
+      </div>
+    </div>
+
+    <!-- OPTION 3 -->
+    <div style="background:#111827;border-radius:12px;padding:14px;margin-bottom:20px;border:1px solid #374151">
+      <div style="font-size:12px;font-weight:800;color:#9ca3af;margin-bottom:8px">🥉 CÁCH 3 — Netlify Drop (nhanh nhất)</div>
+      <div style="font-size:11px;color:#9ca3af;line-height:1.8">
+        1. Mở <b style="color:#e5e7eb">netlify.com/drop</b> trên máy tính<br>
+        2. Kéo file HTML vào → tự động deploy<br>
+        3. Nhận link <b style="color:#e5e7eb">https://xxx.netlify.app</b><br>
+        4. Mở link đó trên điện thoại → dùng ngay ✓
+      </div>
+    </div>
+
+    <button onclick="document.getElementById('setup-banner').remove();render();" style="width:100%;padding:14px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit">
+      Vẫn dùng thử (không có AI) →
+    </button>
+    <div style="text-align:center;font-size:10px;color:#374151;margin-top:12px">Không có API key → chỉ dùng được chiến lược cơ bản, không có AI phân tích</div>
+  `;
+  document.body.appendChild(banner);
+}
+
+checkAPI();
+
+// ── INIT ──
+switchTab("combat");
+render();
+</script>
+</body>
+</html>
